@@ -101,6 +101,7 @@
     .panel { border: 1px solid var(--hair); border-radius: 16px; background: var(--panel); padding: 1.25rem; }
 
     .reveal { opacity: 0; transform: translateY(24px); transition: opacity 800ms var(--ease), transform 800ms var(--ease); }
+    .no-js .reveal { opacity: 1; transform: none; }
     .reveal.is-visible { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) {
       .reveal { opacity: 1; transform: none; transition: none; }
@@ -584,32 +585,35 @@
     arrow([[470, 178], [470, 192]], '#8a8a8a', false, 'ah');
 
     // --- domain change detection ---
-    arrow([[470, 240], [470, 262]], '#8a8a8a', true, 'ah');
-    el('text', { x: 482, y: 258, 'font-size': 11, fill: '#8a8a8a' }, svg, 'domain change detected');
+    arrow([[430, 240], [430, 256]], '#8a8a8a', true, 'ah');
+    el('text', { x: 442, y: 256, 'font-size': 11, fill: '#8a8a8a' }, svg, 'domain change detected');
 
-    // --- lane B : previous domain ---
-    box(24, 262, 200, 86, [['Queue', 13], ['domain embeddings of', 11, '#b9b9b9'], ['previous domains', 11, '#b9b9b9']]);
-    box(272, 262, 180, 86, [['Prototype selection', 12.5], ['submodular max. of J', 11, '#b9b9b9']]);
-    box(500, 262, 172, 86, [['Domain prototypes Ppre', 11.5, '#b9b9b9']], { stroke: 'rgba(179,156,255,0.45)' });
-    dots(586, 320, '#b39cff', 'd');
-    arrow([[224, 305], [266, 305]], '#8a8a8a', false, 'ah');
-    arrow([[452, 305], [494, 305]], '#8a8a8a', false, 'ah');
-    // embeddings -> queue
-    arrow([[688, 178], [688, 212], [124, 212], [124, 256]], '#8a8a8a', true, 'ah');
+    // --- lane B : previous domain, flowing right to left ---
+    box(520, 262, 190, 86, [['Queue', 13], ['embeddings of the', 11, '#b9b9b9'], ['previous domain', 11, '#b9b9b9']]);
+    box(272, 262, 200, 86, [['Prototype selection', 12.5], ['submodular max. of J', 11, '#b9b9b9']]);
+    box(24, 262, 200, 86, [['Domain prototypes Ppre', 11.5, '#b9b9b9']], { stroke: 'rgba(179,156,255,0.45)' });
+    dots(124, 320, '#b39cff', 'd');
+    arrow([[610, 178], [610, 256]], '#8a8a8a', true, 'ah');
+    el('text', { x: 622, y: 216, 'font-size': 11, fill: '#8a8a8a' }, svg, 'stored');
+    arrow([[520, 305], [478, 305]], '#8a8a8a', false, 'ah');
+    arrow([[272, 305], [230, 305]], '#8a8a8a', false, 'ah');
 
     // --- discriminator ---
     box(800, 150, 156, 140, [['Domain', 13], ['discriminator D', 13], ['current vs. previous', 11, '#b9b9b9']], { stroke: 'rgba(255,255,255,0.2)' });
     arrow([[764, 135], [878, 135], [878, 144]], '#8a8a8a', false, 'ah');
-    arrow([[672, 305], [878, 305], [878, 296]], '#8a8a8a', false, 'ah');
+    arrow([[124, 348], [124, 400], [878, 400], [878, 296]], '#8a8a8a', false, 'ah');
+    el('text', { x: 500, y: 416, 'text-anchor': 'middle', 'font-size': 11, fill: '#8a8a8a' }, svg,
+       'prototypes stand in for the previous domain \u2014 its images are never kept');
 
     // --- prototype update ---
-    arrow([[878, 290], [878, 384], [586, 384], [586, 354]], '#b39cff', true, 'ah-l');
-    el('text', { x: 732, y: 400, 'text-anchor': 'middle', 'font-size': 12, fill: '#b39cff' }, svg,
-       'ℒupdate  →  refresh prototypes under the updated encoder');
+    arrow([[840, 290], [840, 378], [174, 378], [174, 354]], '#b39cff', true, 'ah-l');
+    el('text', { x: 507, y: 371, 'text-anchor': 'middle', 'font-size': 11.5, fill: '#b39cff' }, svg,
+       '\u2112update  \u2192  refresh prototypes under the updated encoder');
+
 
     // --- lane captions ---
     el('text', { x: 24, y: 82, 'font-size': 10.5, fill: '#6f6f6f', 'letter-spacing': '0.2em' }, svg, 'CURRENT TEST DOMAIN');
-    el('text', { x: 24, y: 254, 'font-size': 10.5, fill: '#6f6f6f', 'letter-spacing': '0.2em' }, svg, 'PREVIOUS TEST DOMAIN · NO IMAGES STORED');
+    el('text', { x: 24, y: 254, 'font-size': 10.5, fill: '#6f6f6f', 'letter-spacing': '0.2em' }, svg, 'PREVIOUS TEST DOMAIN');
   })();
 
   // =========================================================
