@@ -234,7 +234,7 @@
       <div class="author"><a class="name" href="https://sohyun-l.github.io/">Sohyun Lee</a><span class="aff">POSTECH</span></div>
       <div class="author"><span class="name">Nayeong Kim</span><span class="aff">POSTECH</span></div>
       <div class="author"><span class="name">Juwon Kang</span><span class="aff">GenGenAI</span></div>
-      <div class="author"><a class="name" href="https://seongjoonoh.com/">Seong Joon Oh</a><span class="aff">KAIST AI</span></div>
+      <div class="author"><a class="name" href="https://seongjoonoh.com/">Seong Joon Oh</a><span class="aff">KAIST</span></div>
       <div class="author"><a class="name" href="https://suhakwak.github.io/">Suha Kwak</a><span class="aff">POSTECH</span></div>
     </div>
     <p class="meta-note">Transactions on Machine Learning Research</p>
@@ -257,7 +257,7 @@
       <article class="card"><span class="ic"><i class="fas fa-infinity"></i></span><h3>Domain generalization, online.</h3><p>During testing, TestDG learns features invariant to both the current and the previous test domains &mdash; without storing any past images.</p></article>
       <article class="card"><span class="ic"><i class="fas fa-bullseye"></i></span><h3><span class="big">7.7%</span> error on CIFAR10-C.</h3><p>A new state of the art, 20.5pp better than the source model and 1.2pp below the strongest prior method.</p></article>
       <article class="card"><span class="ic"><i class="fas fa-forward"></i></span><h3>Best on domains never adapted to.</h3><p>On held-out corruptions, 11.8% / 33.1% / 39.9% error on CIFAR10-C, CIFAR100-C and ImageNet-C.</p></article>
-      <article class="card"><span class="ic"><i class="fas fa-road"></i></span><h3><span class="big">62.3</span> mIoU on ACDC.</h3><p>Cityscapes&rarr;ACDC segmentation, highest over all three rounds of fog, night, rain and snow.</p></article>
+      <article class="card"><span class="ic"><i class="fas fa-road"></i></span><h3><span class="big">62.3</span> mIoU on ACDC.</h3><p>Cityscapes&rarr;ACDC segmentation, the highest mean over three rounds of fog, night, rain and snow.</p></article>
     </div>
   </div>
 </section>
@@ -267,7 +267,7 @@
   <div class="wrap">
     <div class="sh"><span class="idx">01</span><h2>Abstract</h2><span class="rule"></span></div>
     <p class="abstract">
-      This paper studies continual test-time adaptation (CTTA), the task of adapting a model to constantly changing unseen domains in testing while preserving previously learned knowledge. Existing CTTA methods mostly focus on adaptation to the current test domain only, overlooking generalization to arbitrary test domains a model may face in the future. To tackle this limitation, we present a novel online test-time domain generalization framework for CTTA, dubbed <b>TestDG</b>. TestDG aims to learn features invariant to both current and previous test domains on the fly during testing, improving the potential for effective generalization to future domains. To this end, we propose a new model architecture and a test-time adaptation strategy dedicated to learning domain-invariant features, along with prototype selection and update mechanisms for effectively managing information from previous test domains. TestDG achieved state-of-the-art performance on CIFAR10-C, CIFAR100-C, and Cityscapes-to-ACDC, and performance comparable to the best prior method on ImageNet-C. Moreover, it showed superior generalization to unseen test domains.
+      This paper studies continual test-time adaptation (CTTA), the task of adapting a model to constantly changing unseen domains in testing while preserving previously learned knowledge. Existing CTTA methods mostly focus on adaptation to the current test domain only, overlooking generalization to arbitrary test domains a model may face in the future. To tackle this limitation, we present a novel online test-time domain generalization framework for CTTA, dubbed <b>TestDG</b>. TestDG aims to learn features invariant to both current and previous test domains on the fly during testing, improving the potential for effective generalization to future domains. To this end, we propose a new model architecture and a test-time adaptation strategy dedicated to learning domain-invariant features, along with prototype selection and update mechanisms for effectively managing information from previous test domains. TestDG achieved state of the art on three of four public CTTA benchmarks and performed on par with the best prior method on ImageNet-C. Moreover, it showed superior generalization to unseen test domains.
     </p>
   </div>
 </section>
@@ -276,7 +276,7 @@
 <section class="section reveal" id="problem">
   <div class="wrap">
     <div class="sh"><span class="idx">02</span><h2>One domain after another</h2><span class="rule"></span></div>
-    <p class="lede">In CTTA the test distribution keeps moving, and the model only ever sees the domain it is in. Methods tuned to that one domain pay for it at every switch &mdash; the error spikes when a new corruption arrives. TestDG stays low across the stream, and the gap is largest exactly at the hard, unfamiliar domains.</p>
+    <p class="lede">In CTTA the test distribution keeps moving, and the model only ever sees the domain it is in. Prior methods focus on adapting to that one domain, and their error can jump when a new corruption arrives. TestDG has the lowest mean error over the stream, and the lowest error of all compared methods on 12 of the 15 corruptions.</p>
     <div class="legend" id="seq-legend"></div>
     <figure class="figwrap" style="margin:0">
       <svg id="seq-chart" viewBox="0 0 980 430" role="img" aria-label="Error rate per test domain on CIFAR10-to-CIFAR10-C for five methods"></svg>
@@ -289,17 +289,17 @@
 <section class="section reveal" id="method">
   <div class="wrap">
     <div class="sh"><span class="idx">03</span><h2>Learning what the domain is &mdash; then unlearning it</h2><span class="rule"></span></div>
-    <p class="lede">Aligning raw features across domains destroys their semantic content. So TestDG first <b>extracts</b> domain-specific information into a small <span class="lav">domain embedding</span>, then trains the encoder to make those embeddings indistinguishable &mdash; an adversarial alternation that leaves the semantics intact while the domain signal is squeezed out.</p>
+    <p class="lede">Naively aligning features across domains corrupts their semantic content. So TestDG first <b>extracts</b> domain-specific information into a small <span class="lav">domain embedding</span>, then trains the encoder to make those embeddings indistinguishable &mdash; an adversarial alternation that leaves the semantics intact while the domain signal is squeezed out.</p>
     <figure class="figwrap panel" style="margin:0">
       <svg id="method-diagram" viewBox="0 0 980 440" role="img" aria-label="Overview of TestDG"></svg>
     </figure>
     <div class="steps">
-      <div class="step"><div class="k">01 &middot; DETECT</div><h4>A new domain arrives</h4><p>A drop in prediction confidence between consecutive steps flags a domain change and triggers prototype selection.</p></div>
+      <div class="step"><div class="k">01 &middot; DETECT</div><h4>A new domain arrives</h4><p>A shift in mean prediction confidence relative to the two preceding batches flags a domain change and triggers prototype selection.</p></div>
       <div class="step"><div class="k">02 &middot; SELECT</div><h4>Keep the previous domain</h4><p>From a queue of the previous domain&rsquo;s embeddings, submodular maximization of <span class="eqn">J</span> picks a few <span class="lav">domain prototypes</span> &mdash; no past images are stored.</p></div>
       <div class="step"><div class="k">03 &middot; ALTERNATE</div><h4>Discriminate, then invert</h4><p><b>Step 1</b> trains the extractor and amplifier with <span class="eqn">&#8466;<sub>dis</sub></span> to tell the domains apart. <b>Step 2</b> trains the encoder with <span class="eqn">&#8466;<sub>inv</sub></span> to pull its embeddings onto the prototypes.</p></div>
       <div class="step"><div class="k">04 &middot; UPDATE</div><h4>Keep prototypes current</h4><p>As the encoder moves, <span class="eqn">&#8466;<sub>update</sub></span> refreshes the prototypes so they still represent the previous domain under the new weights.</p></div>
     </div>
-    <p class="note">The <b>domain amplifier</b> is a bottleneck adapter (hidden dim 128) attached in parallel to the attention layers; it amplifies the domain-specific signal the extractor reads. Removing it alone costs 14.2pp (7.7% &rarr; 21.9% error on CIFAR10-C).</p>
+    <p class="note">The <b>domain amplifier</b> is a bottleneck adapter (hidden dim 128) attached to the attention layers; it amplifies the domain-specific signal the extractor reads. Removing it alone costs 14.2pp (7.7% &rarr; 21.9% error on CIFAR10-C).</p>
   </div>
 </section>
 
@@ -326,7 +326,7 @@
 <section class="section reveal" id="generalization">
   <div class="wrap">
     <div class="sh"><span class="idx">05</span><h2>Domains it never adapted to</h2><span class="rule"></span></div>
-    <p class="lede">The claim of the paper: adaptation should leave the model <em>better prepared</em>, not just better fitted. After CTTA over 10 corruptions, the adapted model is evaluated frozen on 5 held-out ones. Prior CTTA can even fall behind the source model here &mdash; ViDA loses 4.3pp on CIFAR100-C &mdash; while TestDG improves on every benchmark.</p>
+    <p class="lede">The claim of the paper: adaptation should leave the model <em>better prepared</em>, not just better fitted. After CTTA, the adapted model is evaluated on held-out corruptions it never adapted to. Prior CTTA can even fall behind the source model here &mdash; ViDA loses 4.3pp on CIFAR100-C &mdash; while TestDG improves on every benchmark.</p>
     <div class="boards" id="boards-dg"></div>
     <p class="note">Error rate (%) on held-out corruption domains; printed as in the paper; bars are inverted and scaled within each benchmark, so a longer bar means lower error. T3A is a test-time domain generalization baseline.</p>
 
@@ -365,7 +365,7 @@
         <b>Robustness.</b> In the extended ablation, error stays within 8.0&ndash;8.1% for queue lengths of 8192, 16384 and 32768, and within 8.1&ndash;8.3% for confidence thresholds of 0.4, 0.6 and 0.8.
       </p>
       <p class="note">
-        <b>Implementation.</b> ViT-base for classification, SegFormer-B5 for segmentation. Inputs 384&times;384 (CIFAR10-C, CIFAR100-C), 224&times;224 (ImageNet-C), 960&times;540 (ACDC). Queue size and number of prototypes: 256 / 40 for CIFAR10-C, 512 / 50 for CIFAR100-C and ImageNet-C, 5 / 1 for ACDC; the number of prototypes equals the batch size. The domain information extractor is a two-layer MLP with GELU (C &rarr; 2C &rarr; 4) and the discriminator a three-layer MLP with ReLU (4 &rarr; 16 &rarr; 8 &rarr; 1). EMA momentum 0.999 for the teacher; adapted weights are stochastically restored to the source weights with probability 0.1 per iteration. Domain-change threshold 0.1 (CIFAR10-C, ACDC), 0.16 (CIFAR100-C), 0.2 (ImageNet-C).
+        <b>Implementation.</b> ViT-base for classification, SegFormer-B5 for segmentation. Inputs 384&times;384 (CIFAR10-C, CIFAR100-C), 224&times;224 (ImageNet-C), 960&times;540 (ACDC). Queue size and number of prototypes: 256 / 40 for CIFAR10-C, 512 / 50 for CIFAR100-C and ImageNet-C, 5 / 1 for ACDC; the number of prototypes equals the batch size. The domain information extractor is a two-layer MLP with GELU (C &rarr; 2C &rarr; 4) and the discriminator a three-layer MLP with ReLU (4 &rarr; 16 &rarr; 8 &rarr; 1). EMA momentum 0.999 for the teacher (0.8 for the domain amplifier on ImageNet-C); adapted weights are stochastically restored to the source weights with probability 0.1 per iteration. Domain-change threshold 0.1 (CIFAR10-C, ACDC), 0.16 (CIFAR100-C), 0.2 (ImageNet-C).
       </p>
       <p class="note">
         <b>Cost.</b> TestDG runs at lower inference latency and comparable memory to other CTTA methods (excluding TENT) while outperforming them in accuracy.
@@ -540,7 +540,7 @@
     function box(x, y, w, h, lines, opts) {
       opts = opts || {};
       el('rect', { x: x, y: y, width: w, height: h, rx: 10, fill: opts.fill || FILL, stroke: opts.stroke || HAIR }, svg);
-      var t = el('text', { x: x + w / 2, y: y + h / 2 - (lines.length - 1) * 8 + 5, 'text-anchor': 'middle',
+      var t = el('text', { x: x + w / 2, y: y + h / 2 - (lines.length - 1) * 8 + 5 + (opts.ty || 0), 'text-anchor': 'middle',
                            'font-size': opts.size || 13, fill: opts.color || '#fff' }, svg);
       lines.forEach(function (ln, i) {
         el('tspan', { x: x + w / 2, dy: i ? 16 : 0, 'font-size': ln[1] || (opts.size || 13), fill: ln[2] || opts.color || '#fff' }, t, ln[0] !== undefined ? ln[0] : ln);
@@ -560,21 +560,21 @@
     }
 
     // --- feedback arrows (top band) ---
-    arrow([[868, 150], [868, 24], [470, 24], [470, 92]], '#ff7a90', true, 'ah-r');
+    arrow([[868, 150], [868, 24], [470, 24], [470, 86]], '#ff7a90', true, 'ah-r');
     el('text', { x: 660, y: 18, 'text-anchor': 'middle', 'font-size': 12, fill: '#ff7a90' }, svg,
        'Step 1 · ℒdis  →  train ψdomain + ψamp   (encoder frozen)');
-    arrow([[820, 150], [820, 54], [252, 54], [252, 92]], '#5ecbe0', true, 'ah-c');
-    el('text', { x: 500, y: 48, 'text-anchor': 'middle', 'font-size': 12, fill: '#5ecbe0' }, svg,
-       'Step 2 · ℒinv  →  train φenc   (extractor frozen)');
+    arrow([[688, 92], [688, 54], [252, 54], [252, 86]], '#5ecbe0', true, 'ah-c');
+    el('text', { x: 361, y: 47, 'text-anchor': 'middle', 'font-size': 12, fill: '#5ecbe0' }, svg,
+       'Step 2 · ℒinv  →  train φenc');
 
     // --- lane A : current domain ---
     box(24, 92, 108, 86, [['Test images', 12.5], ['current domain', 11, '#b9b9b9']]);
-    box(176, 92, 152, 86, [['Encoder φenc', 13.5]]);
+    box(176, 92, 152, 86, [['Encoder φenc', 13.5]], { ty: -20 });
     el('rect', { x: 192, y: 140, width: 120, height: 26, rx: 7, fill: 'rgba(255,122,144,0.12)', stroke: 'rgba(255,122,144,0.45)' }, svg);
     el('text', { x: 252, y: 157, 'text-anchor': 'middle', 'font-size': 11, fill: '#ff7a90' }, svg, 'amplifier ψamp');
     box(388, 92, 164, 86, [['ψdomain', 13.5], ['domain information', 11, '#b9b9b9'], ['extractor', 11, '#b9b9b9']]);
-    box(612, 92, 152, 86, [['Domain embeddings', 11.5, '#b9b9b9']], { stroke: 'rgba(94,203,224,0.45)' });
-    dots(688, 150, '#5ecbe0');
+    box(612, 92, 152, 86, [['Domain embeddings', 11.5, '#b9b9b9']], { ty: -20, stroke: 'rgba(94,203,224,0.45)' });
+    dots(688, 148, '#5ecbe0');
     arrow([[132, 135], [170, 135]], '#8a8a8a', false, 'ah');
     arrow([[328, 135], [382, 135]], '#8a8a8a', false, 'ah');
     el('text', { x: 355, y: 126, 'text-anchor': 'middle', 'font-size': 11, fill: '#8a8a8a' }, svg, 'f');
@@ -591,8 +591,8 @@
     // --- lane B : previous domain, flowing right to left ---
     box(520, 262, 190, 86, [['Queue', 13], ['embeddings of the', 11, '#b9b9b9'], ['previous domain', 11, '#b9b9b9']]);
     box(272, 262, 200, 86, [['Prototype selection', 12.5], ['submodular max. of J', 11, '#b9b9b9']]);
-    box(24, 262, 200, 86, [['Domain prototypes Ppre', 11.5, '#b9b9b9']], { stroke: 'rgba(179,156,255,0.45)' });
-    dots(124, 320, '#b39cff', 'd');
+    box(24, 262, 200, 86, [['Domain prototypes Ppre', 11.5, '#b9b9b9']], { ty: -20, stroke: 'rgba(179,156,255,0.45)' });
+    dots(124, 318, '#b39cff', 'd');
     arrow([[610, 178], [610, 256]], '#8a8a8a', true, 'ah');
     el('text', { x: 622, y: 216, 'font-size': 11, fill: '#8a8a8a' }, svg, 'stored');
     arrow([[520, 305], [478, 305]], '#8a8a8a', false, 'ah');
@@ -606,8 +606,8 @@
        'prototypes stand in for the previous domain \u2014 its images are never kept');
 
     // --- prototype update ---
-    arrow([[840, 290], [840, 378], [174, 378], [174, 354]], '#b39cff', true, 'ah-l');
-    el('text', { x: 507, y: 371, 'text-anchor': 'middle', 'font-size': 11.5, fill: '#b39cff' }, svg,
+    arrow([[740, 178], [740, 378], [174, 378], [174, 354]], '#b39cff', true, 'ah-l');
+    el('text', { x: 457, y: 371, 'text-anchor': 'middle', 'font-size': 11.5, fill: '#b39cff' }, svg,
        '\u2112update  \u2192  refresh prototypes under the updated encoder');
 
 
@@ -639,7 +639,7 @@
   ].join('');
 
   document.getElementById('boards-dg').innerHTML = [
-    board('CIFAR10-C &middot; 5 held-out domains', 'error % ↓', [['Source', 25.3], ['ViDA', 21.5], ['T3A', 13.6], ['TestDG', 11.8, true]], 9, 27, true),
+    board('CIFAR10-C &middot; held-out', 'error % ↓', [['Source', 25.3], ['ViDA', 21.5], ['T3A', 13.6], ['TestDG', 11.8, true]], 9, 27, true),
     board('CIFAR100-C &middot; held-out', 'error % ↓', [['Source', 45.2], ['ViDA', 49.5], ['T3A', 34.8], ['TestDG', 33.1, true]], 30, 51, true),
     board('ImageNet-C &middot; held-out', 'error % ↓', [['Source', 49.9], ['T3A', 42.2], ['ViDA', 40.6], ['TestDG', 39.9, true]], 38, 51, true),
     board('CIFAR10-C &middot; gradual shift', 'error % ↓', [['Source', 13.7], ['ViDA', 7.7], ['Continual-MAE', 6.5], ['TestDG', 3.6, true]], 2, 15, true)
@@ -759,6 +759,23 @@
     h += '</tbody></table><p class="note" style="text-align:center">Without the domain amplifier, the full model degrades from 7.7% to 21.9%.</p>';
     document.getElementById('tbl-ablation').innerHTML = h;
   })();
+
+  // ---------- Subscripts in SVG math labels ----------
+  document.querySelectorAll('#method-diagram text, #ablation-chart text').forEach(function (t) {
+    (t.querySelector('tspan') ? t.querySelectorAll('tspan') : [t]).forEach(function (n) {
+      var parts = n.textContent.split(/([ψφℒP])(domain|amp|cls|enc|dis|inv|self|update|pre)/);
+      if (parts.length < 2) return;
+      n.textContent = '';
+      for (var i = 0; i < parts.length; i += 3) {
+        // the first glyph after a subscript moves back up to the baseline
+        el('tspan', { dy: i ? -3 : 0 }, n, i ? '\u200b' + parts[i] : parts[i]);
+        if (i + 1 < parts.length) {
+          el('tspan', {}, n, parts[i + 1]);
+          el('tspan', { dy: 3, 'font-size': '0.75em' }, n, parts[i + 2]);
+        }
+      }
+    });
+  });
 
   // ---------- Copy BibTeX ----------
   document.getElementById('copy-bib').addEventListener('click', function () {

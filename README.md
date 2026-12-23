@@ -6,6 +6,6 @@
 
 Sohyun Lee, Nayeong Kim, Juwon Kang, Seong Joon Oh, Suha Kwak
 
-POSTECH, GenGenAI, KAIST AI
+POSTECH, GenGenAI, KAIST
 
 Transactions on Machine Learning Research, 2026.
